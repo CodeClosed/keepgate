@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="KeepGate is a free, open-source Windows 10/11 one-way folder sync app (X → Y). New and edited files mirror automatically; deletions and name conflicts wait for your approval and always use the Recycle Bin.">
+<meta name="theme-color" content="#202020">
+<title>KeepGate — Guarded One-Way Folder Sync for Windows</title>
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="KeepGate home">
+        <img class="brand-icon" src="./icon.png" width="22" height="22" alt="">
+        <span>KeepGate</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#smartscreen">SmartScreen</a>
+        <a href="#updates">Updates</a>
+        <a href="https://github.com/CodeClosed/keepgate" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <button class="theme-btn" id="btnTheme" type="button" aria-label="Switch to light mode">
+        <svg id="themeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <span id="themeLabel">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero + Interactive Gate Console -->
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">Your backup copies everything. Deleting waits for you.</h1>
+        <p class="hero-sub">One-way folder sync (X → Y) for Windows 10 &amp; 11, OneDrive, Google Drive, and mounted drives like Z:. Zero accounts or cloud logins.</p>
+
+        <div class="download-bar">
+          <a class="btn btn-accent btn-lg" id="btnDownloadInstaller" href="https://github.com/CodeClosed/keepgate/releases/latest/download/KeepGate-Setup.exe">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>
+            </svg>
+            <span>Download Installer</span>
+            <span class="ver-pill" id="heroVersion">v1.0.0</span>
+          </a>
+
+          <a class="btn btn-lg" id="btnDownloadPortable" href="https://github.com/CodeClosed/keepgate/releases/latest/download/KeepGate-Portable.exe">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <span>Portable .exe</span>
+          </a>
+
+          <p class="hero-meta">Windows 10 &amp; 11 (64-bit) · Free &amp; MIT open source · Auto-updates with installer</p>
+        </div>
+
+        <!-- Interactive Deletion & Conflict Gate Console -->
+        <div class="console" id="gateConsole" aria-label="Interactive KeepGate preview">
+          <div class="console-titlebar">
+            <div class="console-title-left">
+              <img src="./icon.png" width="16" height="16" alt="">
+              <span>KeepGate</span>
+              <span class="console-sample-tag">Interactive preview · Sample paths</span>
+            </div>
+            <button class="btn btn-sm" id="btnResetDemo" type="button" hidden>Reset preview</button>
+          </div>
+
+          <div class="console-pivotbar">
+            <div class="pivot-tabs" role="tablist" aria-label="Preview tabs">
+              <button class="pivot-btn active" id="tabBtnDeletion" data-console-tab="deletion" role="tab" aria-selected="true" aria-controls="panelDeletion" type="button">
+                <span>Deletions</span>
+                <span class="info-badge warn" id="demoDelBadge">1</span>
+              </button>
+              <button class="pivot-btn" id="tabBtnConflict" data-console-tab="conflict" role="tab" aria-selected="false" aria-controls="panelConflict" type="button">
+                <span>Conflicts</span>
+                <span class="info-badge warn" id="demoConflictBadge">1</span>
+              </button>
+            </div>
+            <span class="state-tag" id="demoPairStatus">Watching WorkDrive</span>
+          </div>
+
+          <div class="console-body">
+            <!-- Offline simulation notice -->
+            <div class="offline-banner" id="offlineBanner" hidden>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              </svg>
+              <span>Drive Z:\ offline — sync paused safely. KeepGate queued 0 false deletions.</span>
+            </div>
+
+            <!-- Panel 1: Deletion Gate -->
+            <div class="console-panel active" id="panelDeletion" role="tabpanel" aria-labelledby="tabBtnDeletion">
+              <div class="item-card" id="delItemCard">
+                <div class="item-left">
+                  <span class="row-ico" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>
+                    </svg>
+                  </span>
+                  <div class="item-info">
+                    <div class="item-title-row">
+                      <span class="item-name">Q4_Budget.xlsx</span>
+                      <span class="pair-chip">WorkDrive</span>
+                      <span class="state-tag warn">Removed from X</span>
+                    </div>
+                    <div class="mono-path">Backup Y: D:\<wbr>Backups\<wbr>WorkDrive\<wbr>Finance\<wbr>Q4_Budget.xlsx</div>
+                    <div class="item-meta">412 KB · Removed from Z:\<wbr>WorkDrive\<wbr>Finance 18s ago · Copy in Y is untouched</div>
+                  </div>
+                </div>
+
+                <div class="del-actions">
+                  <button class="btn btn-sm btn-keep" id="btnDemoKeep" type="button">Keep in Y</button>
+                  <button class="btn btn-sm btn-recycle" id="btnDemoRecycle" type="button">Move to Recycle Bin</button>
+                </div>
+              </div>
+
+              <div class="resolved-card" id="delResolvedCard" hidden>
+                <div class="resolved-copy">
+                  <span class="state-tag" id="delResolvedTag">Protected</span>
+                  <span id="delResolvedText"></span>
+                </div>
+                <button class="btn btn-sm" data-switch-tab="conflict" type="button">Try name conflict</button>
+              </div>
+            </div>
+
+            <!-- Panel 2: Kept-File Name Conflict -->
+            <div class="console-panel" id="panelConflict" role="tabpanel" aria-labelledby="tabBtnConflict">
+              <div class="conflict-card" id="conflictItemCard">
+                <div class="item-title-row">
+                  <span class="item-name">Proposal.docx</span>
+                  <span class="pair-chip">WorkDrive</span>
+                  <span class="state-tag warn">Previously kept in Y</span>
+                </div>
+                <p class="item-meta">A new file in X has the same name as a backup copy you chose to keep. Sync is paused for this file only.</p>
+
+                <div class="compare-box">
+                  <div class="compare-row">
+                    <span class="compare-label">New in X</span>
+                    <span class="mono-path">Z:\<wbr>WorkDrive\<wbr>Clients\<wbr>Proposal.docx</span>
+                    <span class="compare-meta">84 KB · Just now</span>
+                  </div>
+                  <div class="compare-row">
+                    <span class="compare-label">Protected in Y</span>
+                    <span class="mono-path">D:\<wbr>Backups\<wbr>WorkDrive\<wbr>Clients\<wbr>Proposal.docx</span>
+                    <span class="compare-meta">62 KB · Kept 3 days ago</span>
+                  </div>
+                </div>
+
+                <div class="conflict-actions">
+                  <div class="conflict-safe-group">
+                    <button class="btn btn-sm btn-keep" id="btnDemoKeepBoth" type="button">Keep both</button>
+                    <button class="btn btn-sm" id="btnDemoKeepOld" type="button">Keep old in Y</button>
+                  </div>
+                  <button class="btn btn-sm btn-recycle" id="btnDemoReplace" type="button">Replace</button>
+                </div>
+              </div>
+
+              <div class="resolved-card" id="conflictResolvedCard" hidden>
+                <div class="resolved-copy">
+                  <span class="state-tag" id="conflictResolvedTag">Resolved</span>
+                  <span id="conflictResolvedText"></span>
+                </div>
+                <button class="btn btn-sm" data-switch-tab="deletion" type="button">Back to deletions</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="console-foot">
+            <div class="console-foot-left" aria-live="polite">
+              <span class="status-dot ok" id="demoStatusDot"></span>
+              <span id="demoLogLine">Backup Y untouched · Auto-copy active · Recycle Bin safety net always on</span>
+            </div>
+            <button class="btn btn-sm" id="btnToggleDisconnect" type="button" aria-pressed="false">Simulate Z: disconnect</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How KeepGate Works -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <h2>How KeepGate protects your files</h2>
+          <p>Point at any two Windows folders. Nothing connects to a cloud API, and nothing is deleted behind your back.</p>
+        </div>
+
+        <div class="settings-group">
+          <div class="setting-row">
+            <span class="row-ico accent" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              </svg>
+            </span>
+            <div class="setting-copy">
+              <h3>Pick Source (X) and Backup (Y) like normal folders</h3>
+              <p>Works with local disks (C:\, D:\), OneDrive, Google Drive for Desktop, USB drives, and mounted cloud drives such as WorkDrive TrueSync (Z:\). Zero sign-ins or OAuth tokens.</p>
+            </div>
+            <span class="state-tag">No cloud login</span>
+          </div>
+
+          <div class="setting-row">
+            <span class="row-ico ok" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+              </svg>
+            </span>
+            <div class="setting-copy">
+              <h3>New and edited files mirror automatically</h3>
+              <p>Real-time watching paired with a lightweight periodic scan catches every save, including updates arriving on mounted drives. SHA-256 rename detection moves existing files in Y without nagging you.</p>
+            </div>
+            <span class="state-tag">Auto-copy X → Y</span>
+          </div>
+
+          <div class="setting-row">
+            <span class="row-ico warn" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>
+              </svg>
+            </span>
+            <div class="setting-copy">
+              <h3>Every approved delete goes to the Windows Recycle Bin</h3>
+              <p>Files removed from X wait in the Deletions queue and system-tray popover. If a backup drive lacks a $Recycle.Bin folder, KeepGate stages a copy to your local Recycle Bin first before removing it from Y.</p>
+            </div>
+            <span class="state-tag warn">Recycle Bin only</span>
+          </div>
+        </div>
+
+        <div class="safeguard-grid">
+          <div class="safeguard-cell">
+            <h3>Kept-file conflict protection</h3>
+            <p>If a new file in X matches a name marked Keep in Y or still in Pending Deletions (including case differences on Windows), KeepGate pauses that file and asks: Keep both, Keep old in Y, or Replace.</p>
+          </div>
+          <div class="safeguard-cell">
+            <h3>Offline &amp; empty-root drive guard</h3>
+            <p>If a virtual drive like Z:\ hasn't mounted yet at boot or drops offline mid-session, KeepGate pauses the pair instead of treating missing files as mass deletions.</p>
+          </div>
+          <div class="safeguard-cell">
+            <h3>Temp &amp; lock noise filter</h3>
+            <p>Automatically skips Office lock files (<code>~$*</code>), <code>.tmp</code> downloads, <code>desktop.ini</code>, and <code>Thumbs.db</code> so backups stay clean.</p>
+          </div>
+          <div class="safeguard-cell">
+            <h3>Quiet system tray &amp; startup</h3>
+            <p>Lives in the Windows tray with instant Keep or Recycle Bin actions, native notifications with tray-balloon fallback, Dark/Light themes, and optional Start with Windows.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SmartScreen Transparency -->
+    <section class="section" id="smartscreen">
+      <div class="container">
+        <div class="section-head">
+          <h2>First launch note: Windows SmartScreen</h2>
+          <p>KeepGate is free and open source with no paid code-signing certificate, so Windows shows a one-time warning on first launch.</p>
+        </div>
+
+        <div class="settings-group">
+          <div class="setting-row step-row">
+            <span class="row-ico ok" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/><path d="m9 12 2 2 4-4"/>
+              </svg>
+            </span>
+            <div class="setting-copy">
+              <h3>Verify openly before running</h3>
+              <p>Every binary is built publicly on GitHub Actions from MIT-licensed source code, with SHA-512 checksums published in <code>latest.yml</code> alongside each release.</p>
+            </div>
+            <div class="inline-links">
+              <a class="btn btn-sm" href="https://github.com/CodeClosed/keepgate" target="_blank" rel="noopener noreferrer">Source code</a>
+              <a class="btn btn-sm" href="https://github.com/CodeClosed/keepgate/actions" target="_blank" rel="noopener noreferrer">Build logs</a>
+            </div>
+          </div>
+
+          <div class="setting-row step-row">
+            <span class="step-badge" aria-hidden="true">1</span>
+            <div class="setting-copy">
+              <h3>Click “More info” on the blue prompt</h3>
+              <p>When Windows displays “Windows protected your PC”, select the underlined <strong>More info</strong> link beneath the message.</p>
+            </div>
+          </div>
+
+          <div class="setting-row step-row">
+            <span class="step-badge" aria-hidden="true">2</span>
+            <div class="setting-copy">
+              <h3>Click “Run anyway”</h3>
+              <p>Windows remembers your choice for this release so KeepGate opens normally after that.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Downloads & Updates -->
+    <section class="section" id="updates">
+      <div class="container">
+        <div class="section-head">
+          <h2>Downloads &amp; automatic updates</h2>
+          <p id="releaseSummary">Latest release: <span id="releaseVersionText">v1.0.0</span> · Hosted free on GitHub Releases.</p>
+        </div>
+
+        <div class="settings-group">
+          <div class="setting-row dl-row">
+            <span class="row-ico accent" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>
+              </svg>
+            </span>
+            <div class="setting-copy">
+              <h3>KeepGate-Setup.exe <span class="state-tag">Recommended</span></h3>
+              <p>Per-user Windows installer with Start Menu &amp; desktop shortcuts. Checks GitHub Releases automatically and downloads updates in the background for one-click restart.</p>
+            </div>
+            <a class="btn btn-accent btn-sm" id="dlRowInstaller" href="https://github.com/CodeClosed/keepgate/releases/latest/download/KeepGate-Setup.exe">Download Installer</a>
+          </div>
+
+          <div class="setting-row dl-row">
+            <span class="row-ico" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              </svg>
+            </span>
+            <div class="setting-copy">
+              <h3>KeepGate-Portable.exe</h3>
+              <p>Single standalone executable with no install step. Still notifies you inside Settings when a newer release is available so you can grab it directly from GitHub.</p>
+            </div>
+            <a class="btn btn-sm" id="dlRowPortable" href="https://github.com/CodeClosed/keepgate/releases/latest/download/KeepGate-Portable.exe">Download Portable</a>
+          </div>
+
+          <div class="setting-row dl-row">
+            <span class="row-ico" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 15 2 2 4-4"/>
+              </svg>
+            </span>
+            <div class="setting-copy">
+              <h3>Release notes &amp; SHA-512 checksums</h3>
+              <p>Browse every published version, changelog entry, blockmap, and <code>latest.yml</code> verification file on GitHub.</p>
+            </div>
+            <a class="btn btn-sm" id="dlRowReleaseNotes" href="https://github.com/CodeClosed/keepgate/releases" target="_blank" rel="noopener noreferrer">View releases</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span>KeepGate · MIT License</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>100% local · Zero telemetry · Zero cloud accounts</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/CodeClosed/keepgate" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/CodeClosed/keepgate/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/CodeClosed/keepgate/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

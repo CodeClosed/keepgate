@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+<title>KeepGate — Guarded Folder Sync</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="win11-app" id="appRoot" data-theme="dark">
+  <!-- Windows 11 Mica Title Bar -->
+  <header class="titlebar">
+    <div class="titlebar-left">
+      <span class="app-icon" aria-hidden="true">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8h10M9.5 4.5L13 8l-3.5 3.5"/>
+        </svg>
+      </span>
+      <span>KeepGate</span>
+    </div>
+
+    <div class="titlebar-right">
+      <button class="theme-switch" id="btnTheme" type="button" aria-label="Switch color theme">
+        <svg id="themeIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <span id="themeLabel">Light</span>
+      </button>
+
+      <div class="win-caption-btns">
+        <button class="win-cap" id="btnWinMin" type="button" title="Minimize" aria-label="Minimize window">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 5.5h7"/></svg>
+        </button>
+        <button class="win-cap" id="btnWinMax" type="button" title="Maximize or restore" aria-label="Maximize or restore window">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="7" height="7" rx="1"/></svg>
+        </button>
+        <button class="win-cap close" id="btnWinClose" type="button" title="Hide to system tray" aria-label="Hide to system tray">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 2l6 6M8 2l-6 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Windows 11 Top Pivot Navigation -->
+  <nav class="nav-bar" role="tablist">
+    <div class="pivot-tabs">
+      <button class="pivot-btn active" data-tab="pairs" role="tab" aria-selected="true" type="button">
+        <span>Pairs</span>
+        <span class="info-badge" id="pairCountTab">0</span>
+      </button>
+
+      <button class="pivot-btn" data-tab="deletions" role="tab" aria-selected="false" type="button">
+        <span>Deletions</span>
+        <span class="info-badge" id="delCountTab">0</span>
+      </button>
+
+      <button class="pivot-btn" data-tab="conflicts" role="tab" aria-selected="false" type="button">
+        <span>Conflicts</span>
+        <span class="info-badge" id="conflictCountTab">0</span>
+      </button>
+
+      <button class="pivot-btn" data-tab="activity" role="tab" aria-selected="false" type="button">
+        <span>Activity</span>
+      </button>
+
+      <button class="pivot-btn" data-tab="settings" role="tab" aria-selected="false" type="button">
+        <span>Settings</span>
+      </button>
+    </div>
+
+    <button class="btn btn-sm" id="btnScanAll" type="button">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+      </svg>
+      <span>Scan now</span>
+    </button>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Persistent Amber Conflict Warning Banner (hidden when 0 conflicts) -->
+    <div class="conflict-banner" id="conflictBanner" role="alert" style="display:none">
+      <div class="conflict-banner-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 9v4M12 17h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        </svg>
+        <span id="conflictBannerText">1 file conflict paused</span>
+      </div>
+      <button class="btn btn-sm btn-warn" id="btnReviewConflicts" type="button">Review conflicts</button>
+    </div>
+
+    <!-- Calm Update Available / Ready Banner (hidden when idle) -->
+    <div class="update-banner" id="updateBanner" role="status" style="display:none">
+      <div class="update-banner-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>
+        </svg>
+        <span id="updateBannerText">Update ready</span>
+      </div>
+      <button class="btn btn-sm btn-accent" id="btnUpdateBannerAction" type="button">Restart &amp; update</button>
+    </div>
+
+    <!-- VIEW 1: PAIRS -->
+    <div class="view active" id="view-pairs">
+      <div class="section-row">
+        <h2 class="section-title">New sync pair</h2>
+        <span class="section-caption">Auto-copies X → Y · Deletions ask permission (Recycle Bin)</span>
+      </div>
+
+      <div class="settings-group">
+        <div class="setting-row">
+          <label class="setting-label" for="inputX">
+            <span class="row-ico" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              </svg>
+            </span>
+            <span>Source (X)</span>
+          </label>
+          <input class="win11-input" id="inputX" type="text" placeholder="e.g. Z:\My Folders" />
+          <button class="btn btn-browse" id="btnBrowseX" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <span>Browse...</span>
+          </button>
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label" for="inputY">
+            <span class="row-ico" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/>
+              </svg>
+            </span>
+            <span>Backup (Y)</span>
+          </label>
+          <input class="win11-input" id="inputY" type="text" placeholder="e.g. D:\Backups\WorkDrive" />
+          <button class="btn btn-browse" id="btnBrowseY" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            <span>Browse...</span>
+          </button>
+        </div>
+
+        <div class="validation-banner" id="validationMsg" role="alert"></div>
+
+        <div class="setting-footer">
+          <div class="name-inline">
+            <label for="inputLabel">Pair name</label>
+            <input class="win11-input sans" id="inputLabel" type="text" placeholder="Optional — defaults to folder X" style="max-width:250px" />
+          </div>
+          <button class="btn btn-accent" id="btnCreatePair" type="button" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Create pair</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-row spaced">
+        <h3 class="section-title">Active pairs</h3>
+        <span class="section-caption">Select a pair's deletions button to filter decisions</span>
+      </div>
+
+      <div class="win11-list" id="pairsList"></div>
+    </div>
+
+    <!-- VIEW 2: DELETION PERMISSIONS -->
+    <div class="view" id="view-deletions">
+      <div class="section-row">
+        <h2 class="section-title">Deletion permissions</h2>
+        <span class="section-caption">Copying is automatic · Only files removed from X wait here</span>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-chips" id="delFilterPills"></div>
+        <div class="bulk-actions">
+          <button class="btn btn-sm btn-keep" id="btnKeepFiltered" type="button">Keep all shown</button>
+          <button class="btn btn-sm btn-recycle" id="btnRecycleFiltered" type="button">Move shown to Recycle Bin</button>
+        </div>
+      </div>
+
+      <div class="win11-list" id="delList"></div>
+    </div>
+
+    <!-- VIEW 2B: FILE CONFLICTS -->
+    <div class="view" id="view-conflicts">
+      <div class="section-row">
+        <h2 class="section-title">File conflicts</h2>
+        <span class="section-caption">Sync is paused only for these files so your kept copy in Y is never silently overwritten</span>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-chips" id="conflictFilterPills"></div>
+      </div>
+
+      <div class="win11-list" id="conflictList"></div>
+    </div>
+
+    <!-- VIEW 3: ACTIVITY LOG -->
+    <div class="view" id="view-activity">
+      <div class="section-row">
+        <h2 class="section-title">Activity</h2>
+        <span class="section-caption">Automatic copies, rename detections, offline guards, and deletion approvals</span>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-chips" id="logFilterPills"></div>
+      </div>
+
+      <div class="log-card" id="logList"></div>
+    </div>
+
+    <!-- VIEW 4: SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="section-row">
+        <h2 class="section-title">Settings</h2>
+        <span class="section-caption">Startup, background scan interval, notifications, and theme</span>
+      </div>
+
+      <div class="settings-group">
+        <div class="setting-row pref-row">
+          <div class="pref-meta">
+            <span class="pref-title">Start with Windows</span>
+            <span class="pref-desc">Launch KeepGate quietly into the system tray when you sign in</span>
+          </div>
+          <label class="toggle-wrap">
+            <input class="toggle-input" id="setOpenAtLogin" type="checkbox">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row pref-row">
+          <div class="pref-meta">
+            <span class="pref-title">Desktop notifications</span>
+            <span class="pref-desc">Notify once per pair when deleted files wait for your approval</span>
+          </div>
+          <label class="toggle-wrap">
+            <input class="toggle-input" id="setNotifications" type="checkbox">
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row pref-row">
+          <div class="pref-meta">
+            <span class="pref-title">Periodic scan interval</span>
+            <span class="pref-desc">Catches changes on mounted cloud drives (e.g. Z:) that miss watcher events</span>
+          </div>
+          <select class="win11-select" id="setScanInterval" aria-label="Periodic scan interval">
+            <option value="10">Every 10 seconds</option>
+            <option value="30">Every 30 seconds</option>
+            <option value="60">Every 1 minute</option>
+            <option value="300">Every 5 minutes</option>
+            <option value="900">Every 15 minutes</option>
+          </select>
+        </div>
+
+        <div class="setting-row pref-row">
+          <div class="pref-meta">
+            <span class="pref-title">Color theme</span>
+            <span class="pref-desc">Windows 11 Dark Mode default, or switch to Light Mode anytime</span>
+          </div>
+          <select class="win11-select" id="setThemeSelect" aria-label="Color theme">
+            <option value="dark">Dark (Default)</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-row spaced">
+        <h3 class="section-title">Updates</h3>
+      </div>
+      <div class="settings-group">
+        <div class="setting-row pref-row">
+          <div class="pref-meta">
+            <span class="pref-title" id="updateVersionTitle">KeepGate v1.0.0</span>
+            <span class="pref-desc" id="updateStatusDesc">Checks GitHub Releases for new versions</span>
+          </div>
+          <div class="update-actions">
+            <button class="btn btn-sm" id="btnCheckUpdates" type="button">Check for updates</button>
+            <button class="btn btn-sm btn-accent" id="btnApplyUpdate" type="button" style="display:none">Restart &amp; update</button>
+          </div>
+        </div>
+        <div class="setting-row pref-row">
+          <div class="pref-meta">
+            <span class="pref-title">Releases &amp; website</span>
+            <span class="pref-desc">View release notes, checksums, or download the installer</span>
+          </div>
+          <div class="update-actions">
+            <button class="btn btn-sm" id="btnOpenWebsite" type="button">Website</button>
+            <button class="btn btn-sm" id="btnOpenReleases" type="button">GitHub Releases</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-row spaced">
+        <h3 class="section-title">Safety guarantees</h3>
+      </div>
+      <div class="settings-group">
+        <div class="setting-row pref-row">
+          <div class="pref-meta">
+            <span class="pref-title">Recycle Bin protection</span>
+            <span class="pref-desc">Approved deletions always move to the Windows Recycle Bin — never permanent delete</span>
+          </div>
+          <span class="state-tag">Always on</span>
+        </div>
+        <div class="setting-row pref-row">
+          <div class="pref-meta">
+            <span class="pref-title">Quit KeepGate</span>
+            <span class="pref-desc">Closing the window hides it to the system tray. Use this button to exit completely</span>
+          </div>
+          <button class="btn btn-sm btn-recycle" id="btnQuitApp" type="button">Quit app</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Quiet Windows 11 Footer Status Strip -->
+  <footer class="statusbar">
+    <span class="status-seg">
+      <span class="status-dot ok" id="sbDot" style="margin-top:0"></span>
+      <span id="sbWatch">Ready</span>
+    </span>
+    <span class="status-seg">Auto-copy on · Approved deletes → Recycle Bin</span>
+    <span class="status-seg" id="sbLastScan">Last scan: —</span>
+  </footer>
+</div>
+
+<script type="module" src="./main-ui.js"></script>
+</body>
+</html>

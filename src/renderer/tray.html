@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
+<title>KeepGate Tray</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="tray-window" id="trayRoot" data-theme="dark">
+  <div class="tray-head">
+    <span style="display:inline-flex;align-items:center;gap:8px">
+      <span class="app-icon" style="width:16px;height:16px">
+        <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 8h10M9.5 4.5L13 8l-3.5 3.5"/></svg>
+      </span>
+      <span>KeepGate</span>
+    </span>
+    <span class="state-tag" id="trayStateBadge">Auto-copy on</span>
+  </div>
+
+  <div class="tray-body">
+    <div class="tray-pills-scroll" id="trayFilterPills"></div>
+    <div id="trayDelItems" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div id="trayPairsMini" style="display:flex;flex-direction:column;gap:5px;margin-top:auto"></div>
+  </div>
+
+  <div class="tray-foot">
+    <span id="trayStatusLine">0 pairs</span>
+    <div class="tray-foot-actions">
+      <button class="btn btn-sm" id="btnTrayScan" type="button" title="Scan all pairs now">Scan</button>
+      <button class="btn btn-sm btn-accent" id="btnTrayOpen" type="button">Open</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="./tray-ui.js"></script>
+</body>
+</html>

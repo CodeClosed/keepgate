@@ -1,0 +1,80 @@
+{
+  "name": "keepgate",
+  "version": "1.0.0",
+  "description": "Guarded one-way Windows folder sync (X → Y) with Recycle Bin deletion approvals",
+  "type": "module",
+  "main": "src/main/index.js",
+  "author": "CodeClosed",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CodeClosed/keepgate.git"
+  },
+  "homepage": "https://codeclosed.github.io/keepgate/",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "icons": "node scripts/generate-icons.mjs",
+    "build": "node scripts/generate-icons.mjs && electron-builder --win nsis portable -c.compression=store",
+    "build:release": "node scripts/generate-icons.mjs && electron-builder --win nsis portable -c.compression=maximum"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.keepgate.app",
+    "productName": "KeepGate",
+    "compression": "maximum",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "CodeClosed",
+        "repo": "keepgate",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "KeepGate",
+      "artifactName": "KeepGate-Setup.exe"
+    },
+    "portable": {
+      "artifactName": "KeepGate-Portable.exe"
+    }
+  }
+}

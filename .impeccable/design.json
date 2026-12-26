@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "name": "KeepGate",
+  "description": "Native Windows 11 Fluent 2 Dark-default (with Light Mode toggle) design system for guarded one-way folder sync.",
+  "themes": {
+    "default": "dark",
+    "dark": {
+      "micaBase": "#202020",
+      "micaAlt": "#1b1b1b",
+      "cardBg": "#2b2b2b",
+      "cardHover": "#323232",
+      "cardSubtle": "#252525",
+      "ctrlBg": "#353535",
+      "inputBg": "#272727",
+      "ink": "#ffffff",
+      "inkSecondary": "#c9c9c9",
+      "inkMuted": "#9f9f9f",
+      "accent": "#60cdff",
+      "accentFg": "#0b1116",
+      "ok": "#6ccb5f",
+      "warnText": "#f7c948",
+      "danger": "#ff99a4",
+      "dangerSolid": "#c42b1c"
+    },
+    "light": {
+      "micaBase": "#f3f3f3",
+      "micaAlt": "#eaeaea",
+      "cardBg": "#fbfbfb",
+      "cardHover": "#f5f5f5",
+      "cardSubtle": "#f6f6f6",
+      "ctrlBg": "#ffffff",
+      "inputBg": "#ffffff",
+      "ink": "#1a1a1a",
+      "inkSecondary": "#4a4a4a",
+      "inkMuted": "#5d5d5d",
+      "accent": "#005fb8",
+      "accentFg": "#ffffff",
+      "ok": "#0f7b0f",
+      "warnText": "#8a5100",
+      "danger": "#c42b1c",
+      "dangerSolid": "#c42b1c"
+    }
+  },
+  "typography": {
+    "uiFamily": "\"Segoe UI Variable\", \"Segoe UI\", system-ui, -apple-system, sans-serif",
+    "monoFamily": "\"Cascadia Mono\", \"Consolas\", ui-monospace, monospace"
+  },
+  "radii": {
+    "card": "8px",
+    "control": "4px",
+    "pill": "99px"
+  }
+}
