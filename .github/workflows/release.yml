@@ -36,13 +36,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npx electron-builder --win nsis portable --publish always -c.compression=maximum
+        run: npx electron-builder --win nsis portable --publish always
 
       - name: Build artifacts (manual dispatch)
         if: github.event_name == 'workflow_dispatch'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: npx electron-builder --win nsis portable -c.compression=maximum
+        run: npx electron-builder --win nsis portable
 
       - name: Upload manual build artifacts
         if: github.event_name == 'workflow_dispatch'

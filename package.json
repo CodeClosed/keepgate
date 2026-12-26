@@ -15,8 +15,8 @@
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "icons": "node scripts/generate-icons.mjs",
-    "build": "node scripts/generate-icons.mjs && electron-builder --win nsis portable -c.compression=store",
-    "build:release": "node scripts/generate-icons.mjs && electron-builder --win nsis portable -c.compression=maximum"
+    "build": "node scripts/generate-icons.mjs && electron-builder --win nsis portable --config.compression=store",
+    "build:release": "node scripts/generate-icons.mjs && electron-builder --win nsis portable"
   },
   "dependencies": {
     "chokidar": "^4.0.3",
