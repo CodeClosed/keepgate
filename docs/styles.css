@@ -160,7 +160,7 @@ code {
 
 .container {
   width: 100%;
-  max-width: 980px;
+  max-width: 1020px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -351,7 +351,11 @@ code {
 
 /* Hero */
 .hero {
-  padding: 44px 0 32px;
+  padding: 40px 0 48px;
+}
+
+.hero-intro {
+  text-align: center;
 }
 
 .hero-title {
@@ -359,23 +363,26 @@ code {
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.15;
-  max-width: 28ch;
+  max-width: 26ch;
+  margin-inline: auto;
   text-wrap: balance;
   color: var(--ink);
 }
 
 .hero-sub {
-  margin-top: 12px;
+  margin: 12px auto 0;
   font-size: 15.5px;
   color: var(--ink-secondary);
-  max-width: 66ch;
+  max-width: 60ch;
   line-height: 1.5;
+  text-wrap: balance;
 }
 
 .download-bar {
   margin-top: 22px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px 12px;
   flex-wrap: wrap;
 }
@@ -383,8 +390,23 @@ code {
 .hero-meta {
   font-size: 12.5px;
   color: var(--ink-muted);
-  margin-left: 2px;
+  margin: 12px auto 0;
+  text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+@media (min-width: 721px) {
+  .hero {
+    min-height: min(calc(100vh - 57px), 1040px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px 0;
+  }
 }
 
 /* Interactive KeepGate Console */
@@ -747,7 +769,8 @@ code {
 
 /* Content Sections */
 .section {
-  padding: 40px 0 8px;
+  padding: 36px 0 8px;
+  scroll-margin-top: 56px;
 }
 
 .section-head {
@@ -957,6 +980,8 @@ code {
     padding-top: 8px;
   }
   .hero {
+    min-height: auto;
+    display: block;
     padding: 28px 0 20px;
   }
   .item-card {
